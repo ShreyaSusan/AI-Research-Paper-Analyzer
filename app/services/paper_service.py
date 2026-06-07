@@ -7,6 +7,7 @@ from fastapi import UploadFile
 from sqlmodel import Session
 from sqlmodel import select
 
+from app.models import paper
 from app.models.batch import Batch
 from app.models.paper import Paper
 from app.models.paper_chunk import PaperChunk
@@ -15,7 +16,8 @@ from app.core.exceptions import (
     BatchNotFoundError,
     PaperNotFoundError,
     InvalidFileTypeError,
-    EmptyPDFError
+    EmptyPDFError,
+    PaperNotFoundError
 )
 
 
@@ -216,3 +218,30 @@ class PaperService:
 
         session.add_all(chunks)
         session.commit()
+    @staticmethod
+    def get_batch_papers(
+    batch_id: str,
+    session: Session
+):
+
+        papers = session.exec(
+        select(Paper).where(
+            Paper.batch_id == batch_id
+        )).all()
+
+        return papers
+    @staticmethod
+    def get_paper_file(
+    paper_id: str,
+    session: Session
+):
+
+        paper = session.get(
+        Paper,
+        paper_id
+    )
+
+        if not paper:
+            raise PaperNotFoundError()
+
+        return paper.file_path

@@ -24,12 +24,34 @@ from app.services.analysis_service import (
 from app.schemas.analysis_schema import (
     AnalysisResponse
 )
+from app.services.paper_service import (
+    PaperService
+)
+
+from app.schemas.paper_schema import (
+    PaperRead
+)
 
 router = APIRouter(
     prefix="/batches",
     tags=["Batches"]
 )
 
+@router.get(
+    "/{batch_id}/papers",
+    response_model=list[PaperRead]
+)
+def get_batch_papers(
+    batch_id: str,
+    session: Session = Depends(
+        get_session
+    )
+):
+
+    return PaperService.get_batch_papers(
+        batch_id,
+        session
+    )
 
 @router.post(
     "",

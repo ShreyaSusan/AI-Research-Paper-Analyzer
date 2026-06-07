@@ -1,11 +1,11 @@
 from typing import List
-
+from fastapi.responses import FileResponse
 from fastapi import (
     APIRouter,
     Depends,
     UploadFile,
     File,
-    status
+    status,
 )
 
 from sqlmodel import Session
@@ -27,6 +27,13 @@ from app.services.analysis_service import (
 
 from app.schemas.analysis_schema import (
     AnalysisRead
+)
+from app.services.batch_service import (
+    BatchService
+)
+
+from app.schemas.batch_schema import (
+    BatchRead
 )
 
 router = APIRouter(
@@ -118,4 +125,40 @@ def analyze_paper(
     return AnalysisService.analyze_paper(
         paper_id,
         session
+    )
+@router.get(
+    "/{project_id}/batches",
+    response_model=list[BatchRead]
+)
+def get_project_batches(
+    project_id: str,
+    session: Session = Depends(
+        get_session
+    )
+):
+
+    return BatchService.get_project_batches(
+        project_id,
+        session
+    )
+@router.get(
+    "/{paper_id}/download"
+)
+def download_paper(
+    paper_id: str,
+    session: Session = Depends(
+        get_session
+    )
+):
+
+    file_path = (
+        PaperService.get_paper_file(
+            paper_id,
+            session
+        )
+    )
+
+    return FileResponse(
+        path=file_path,
+        filename=file_path.split("/")[-1]
     )

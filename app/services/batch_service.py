@@ -1,3 +1,4 @@
+from sqlmodel import Session
 from sqlalchemy import func
 from sqlmodel import Session, select
 
@@ -149,3 +150,16 @@ class BatchService:
         return {
             "message": "Batch deleted successfully"
         }
+    @staticmethod
+    def get_project_batches(
+    project_id: str,
+    session: Session
+):
+
+        batches = session.exec(
+        select(Batch).where(
+            Batch.project_id == project_id
+        )
+    ).all()
+
+        return batches

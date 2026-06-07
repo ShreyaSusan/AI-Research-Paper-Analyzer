@@ -100,19 +100,7 @@ def delete_project(
         session,
         project_id
     )
-@router.post(
-    "/{project_id}/generate-gaps"
-)
-def generate_gaps(
-    project_id: str,
-    session: Session = Depends(
-        get_session
-    )
-):
-    return GapService.generate_gaps(
-        project_id,
-        session
-    )
+
 from app.services.gap_service import (
     GapService
 )
