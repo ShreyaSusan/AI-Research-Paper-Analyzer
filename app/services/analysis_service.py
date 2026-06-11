@@ -5,7 +5,8 @@ from app.core.exceptions import AnalysisNotFoundError, DuplicateAnalysisError, P
 from app.models.paper import Paper
 from app.models.paper_analysis import PaperAnalysis
 from app.services.pdf_service import PDFService
-
+import logging
+logger = logging.getLogger(__name__)
 
 class AnalysisService:
     @staticmethod
@@ -13,6 +14,7 @@ class AnalysisService:
         paper = session.get(Paper, paper_id)
 
         if not paper:
+            logger.warning(f"Paper {paper_id} not found")
             raise PaperNotFoundError()
 
         existing_analysis = session.exec(
@@ -20,6 +22,7 @@ class AnalysisService:
         ).first()
 
         if existing_analysis:
+            logger.warning(f"Analysis for paper {paper_id} already exists")
             raise DuplicateAnalysisError()
 
         paper_text = PDFService.extract_text(paper.file_path)
@@ -37,8 +40,9 @@ class AnalysisService:
         session.add(analysis_record)
         session.commit()
         session.refresh(analysis_record)
-
+        logger.info("Paper Analysed")
         return analysis_record
+    
 
     @staticmethod
     def get_analysis(paper_id: str, session: Session) -> PaperAnalysis:
@@ -47,6 +51,7 @@ class AnalysisService:
         ).first()
 
         if not analysis:
+            logger.warning(f"Analysis for paper {paper_id} not found")
             raise AnalysisNotFoundError()
 
         return analysis
@@ -74,7 +79,8 @@ class AnalysisService:
                 AnalysisService.analyze_paper(paper.paper_id, session)
                 analyzed_count += 1
 
-            except Exception:
+            except Exception as e:
+                logger.error(f"Error occurred while analyzing paper {paper.paper_id}: {e}")
                 failed_count += 1
 
         return {

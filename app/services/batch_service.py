@@ -15,7 +15,8 @@ from app.core.exceptions import (
     ProjectNotFoundError,
     DuplicateBatchError
 )
-
+import logging
+logger = logging.getLogger(__name__)
 
 class BatchService:
 
@@ -56,9 +57,9 @@ class BatchService:
         session.add(batch)
         session.commit()
         session.refresh(batch)
-
+        logger.info("Batch created")
         return batch
-
+    
     @staticmethod
     def get_all_batches(
         session: Session
@@ -79,6 +80,7 @@ class BatchService:
         )
 
         if not batch:
+            logger.warning(f"Batch {batch_id} not found")
             raise BatchNotFoundError(
                 f"Batch {batch_id} not found"
             )
@@ -98,6 +100,7 @@ class BatchService:
         )
 
         if not batch:
+            logger.warning(f"Batch {batch_id} not found")
             raise BatchNotFoundError(
                 f"Batch {batch_id} not found"
             )

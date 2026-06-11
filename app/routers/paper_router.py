@@ -9,71 +9,26 @@ from fastapi import (
 )
 
 from sqlmodel import Session
+from app.core.database import get_session
+from app.schemas.paper_schema import PaperRead
+from app.services.paper_service import PaperService
+from app.services.analysis_service import AnalysisService
+from app.schemas.analysis_schema import AnalysisRead
+from app.services.batch_service import BatchService
+from app.schemas.batch_schema import BatchRead
 
-from app.core.database import (
-    get_session
-)
+router = APIRouter(prefix="/papers",tags=["Papers"])
 
-from app.schemas.paper_schema import (
-    PaperRead
-)
+@router.get("/{paper_id}/analysis",response_model=AnalysisRead)
+def get_analysis(paper_id: str,session: Session = Depends(get_session)):
+    return AnalysisService.get_analysis(paper_id,session)
 
-from app.services.paper_service import (
-    PaperService
-)
-from app.services.analysis_service import (
-    AnalysisService
-)
-
-from app.schemas.analysis_schema import (
-    AnalysisRead
-)
-from app.services.batch_service import (
-    BatchService
-)
-
-from app.schemas.batch_schema import (
-    BatchRead
-)
-
-router = APIRouter(
-    prefix="/papers",
-    tags=["Papers"]
-)
-
-
-@router.get(
-    "/{paper_id}/analysis",
-    response_model=AnalysisRead
-)
-def get_analysis(
-    paper_id: str,
-    session: Session = Depends(
-        get_session
-    )
-):
-
-    return AnalysisService.get_analysis(
-        paper_id,
-        session
-    )
-
-
-@router.post(
-    "/upload/{batch_id}",
-    response_model=PaperRead,
-    status_code=status.HTTP_201_CREATED
-)
+@router.post("/upload/{batch_id}",response_model=PaperRead,status_code=status.HTTP_201_CREATED)
 def upload_paper(
     batch_id: str,
     uploaded_file: UploadFile = File(...),
-    session: Session = Depends(get_session)
-):
-    return PaperService.upload_paper(
-        session,
-        batch_id,
-        uploaded_file
-    )
+    session: Session = Depends(get_session)):
+    return PaperService.upload_paper(session,batch_id,uploaded_file)
 
 
 @router.get(

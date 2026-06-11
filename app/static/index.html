@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResearchIntel - AI-Powered Research Analysis</title>
+    <link rel="stylesheet" href="/static/index.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <!-- Header/Navbar -->
+    <header class="app-header">
+        <div class="header-container">
+            <div class="brand" onclick="navigateTo('home')">
+                <i data-lucide="book-open" class="brand-icon"></i>
+                <span class="brand-text">ResearchIntel</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="nav-item active" onclick="navigateTo('home')">Home</a>
+                <a href="#" class="nav-item" onclick="navigateTo('projects')">Projects</a>
+                <a href="#" class="nav-item" onclick="showAboutModal()">About</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="app-main-content">
+        <!-- STEP 1: HOME PAGE -->
+        <section id="screen-home" class="screen-view active">
+            <div class="hero-section">
+                <div class="hero-content">
+                    <h1>Your Research Workspace</h1>
+                    <p>AI-powered insights, gap discovery, and methodology comparisons from your research papers.</p>
+                    <button class="btn btn-primary" onclick="openModal('modal-create-project')">
+                        <i data-lucide="folder-plus"></i>
+                        <span>Create New Project</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="projects-list-container">
+                <div class="section-header">
+                    <h2>Your Projects</h2>
+                </div>
+                <div id="projects-grid" class="projects-grid">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading projects...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 1.5: INTERMEDIATE UPLOAD PAGE -->
+        <section id="screen-project-upload" class="screen-view">
+            <div class="breadcrumb">
+                <a href="#" class="back-link" onclick="navigateTo('home')">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Workspace</span>
+                </a>
+            </div>
+
+            <div class="project-details-header">
+                <h1 id="upload-project-title" class="screen-title">Project Title</h1>
+                <p id="upload-project-description" class="project-desc">Project Description goes here.</p>
+            </div>
+
+            <div class="upload-flow-container card mt-6">
+                <div class="card-header">
+                    <h3>Upload Research Papers</h3>
+                    <p class="subtitle" style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.15rem;">Select one or more PDF documents to analyze before opening the dashboard.</p>
+                </div>
+                <div class="card-body">
+                    <div class="upload-zone" id="upload-flow-zone" onclick="document.getElementById('upload-flow-file-input').click()">
+                        <i data-lucide="upload-cloud" style="width: 48px; height: 48px; color: #6366f1; margin-bottom: 1rem;"></i>
+                        <p class="upload-prompt" style="font-weight: 600; font-size: 1rem; margin-bottom: 0.25rem;">Drag & Drop files or click to browse</p>
+                        <p class="upload-sub" style="color: var(--text-secondary); font-size: 0.8rem;">Supports PDF format (up to 50MB)</p>
+                        <input type="file" id="upload-flow-file-input" accept=".pdf" multiple style="display: none;" onchange="handleUploadFlowFiles(this.files)">
+                    </div>
+
+                    <div id="upload-flow-progress-list" class="upload-progress-list mt-6" style="display: none;">
+                        <h4 style="font-size: 0.9rem; font-weight: 700; color: #a5b4fc; margin-bottom: 0.5rem;">Upload Status</h4>
+                        <div id="upload-flow-status-items" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <!-- items will render here dynamically -->
+                        </div>
+                    </div>
+
+                    <div class="uploaded-papers-list-section mt-6">
+                        <h4 style="font-size: 0.9rem; font-weight: 700; color: #a5b4fc; margin-bottom: 0.5rem;" id="upload-flow-papers-title">Uploaded Papers</h4>
+                        <div id="upload-flow-papers-list" class="papers-grid">
+                            <div class="empty-list" style="padding: 1rem;">No papers uploaded yet.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); margin-top: 1.5rem;">
+                    <button class="btn btn-outline" onclick="skipToDashboard()">
+                        <span>Skip to Dashboard</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                    <button class="btn btn-primary" id="btn-analyze-upload-flow" onclick="analyzeAndGoToDashboard()">
+                        <i data-lucide="cpu"></i>
+                        <span>Analyze & View Dashboard</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: PROJECT DASHBOARD -->
+        <section id="screen-project" class="screen-view">
+            <div class="breadcrumb">
+                <a href="#" class="back-link" onclick="navigateTo('home')">
+                    <i data-lucide="arrow-left"></i>
+                    <span>Back to Workspace</span>
+                </a>
+            </div>
+
+            <div class="project-details-header">
+                <h1 id="project-title" class="screen-title">Project Title</h1>
+                <p id="project-description" class="project-desc">Project Description goes here.</p>
+            </div>
+
+            <!-- Stats Boxes -->
+            <div class="stats-container">
+                <div class="stat-card" onclick="navigateTo('batches')">
+                    <div class="stat-icon-wrapper blue">
+                        <i data-lucide="layers"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-value" id="stat-batches">0</span>
+                        <span class="stat-label">Batches</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="stat-arrow"></i>
+                </div>
+                <div class="stat-card" onclick="navigateTo('batches')">
+                    <div class="stat-icon-wrapper purple">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-value" id="stat-papers">0</span>
+                        <span class="stat-label">Papers</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="stat-arrow"></i>
+                </div>
+                <div class="stat-card" onclick="navigateTo('gaps')">
+                    <div class="stat-icon-wrapper amber">
+                        <i data-lucide="alert-triangle"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-value" id="stat-gaps">0</span>
+                        <span class="stat-label">Research Gaps</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="stat-arrow"></i>
+                </div>
+                <div class="stat-card" onclick="viewDetailedComparison()">
+                    <div class="stat-icon-wrapper emerald">
+                        <i data-lucide="trending-up"></i>
+                    </div>
+                    <div class="stat-data">
+                        <span class="stat-value" id="stat-opportunities">0</span>
+                        <span class="stat-label">Future Opportunities</span>
+                    </div>
+                    <i data-lucide="chevron-right" class="stat-arrow"></i>
+                </div>
+            </div>
+
+            <!-- Dashboard Columns -->
+            <div class="dashboard-grid">
+                <!-- Top Research Gaps -->
+                <div class="dashboard-col card">
+                    <div class="card-header">
+                        <h3>Top Research Gaps</h3>
+                        <button class="btn btn-sm btn-outline" onclick="triggerGenerateGaps()">
+                            <i data-lucide="refresh-cw"></i><span>Regenerate</span>
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <ul class="preview-list" id="preview-gaps-list">
+                            <li class="empty-list">No gaps found. Generate gaps to find research limits.</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-text btn-block" onclick="navigateTo('gaps')">
+                            <span>View All Gaps</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Future Opportunities -->
+                <div class="dashboard-col card">
+                    <div class="card-header">
+                        <h3>Future Opportunities</h3>
+                    </div>
+                    <div class="card-body">
+                        <ul class="preview-list" id="preview-opportunities-list">
+                            <li class="empty-list">No opportunities found yet.</li>
+                        </ul>
+                    </div>
+                    <div class="card-footer">
+                        <button class="btn btn-text btn-block" onclick="viewDetailedComparison()">
+                            <span>View All Opportunities</span>
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Methodology Comparison -->
+            <div class="dashboard-full-col card mt-6">
+                <div class="card-header">
+                    <h3>Methodology Comparison (Top Methods)</h3>
+                    <button class="btn btn-sm btn-outline" id="btn-generate-comparison" onclick="triggerGenerateComparison()">
+                        <i data-lucide="git-pull-request"></i><span>Generate Comparison</span>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="preview-comparison-summary" class="comparison-summary-text">
+                        <p class="empty-list">No methodology comparison generated yet. Click "Generate Comparison" to aggregate paper insights.</p>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <button class="btn btn-text" onclick="viewDetailedComparison()">
+                        <span>View Comparison Details</span>
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 3: BATCHES IN PROJECT -->
+        <section id="screen-batches" class="screen-view">
+            <div class="breadcrumb">
+                <a href="#" class="back-link" onclick="backToProjectDashboard()">
+                    <i data-lucide="arrow-left"></i>
+                    <span id="batches-back-label">Back to Project</span>
+                </a>
+            </div>
+
+            <div class="section-title-bar">
+                <div class="title-details">
+                    <h1 class="screen-title" id="batches-project-title">Project Batches</h1>
+                    <p class="subtitle">Organize your uploaded research papers into distinct batches.</p>
+                </div>
+                <button class="btn btn-primary" onclick="openModal('modal-add-batch')">
+                    <i data-lucide="plus"></i>
+                    <span>Add Batch</span>
+                </button>
+            </div>
+
+            <div id="batches-list" class="batches-grid">
+                <div class="loading-state">
+                    <div class="spinner"></div>
+                    <p>Loading batches...</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 4: PAPERS IN BATCH -->
+        <section id="screen-papers" class="screen-view">
+            <div class="breadcrumb">
+                <a href="#" class="back-link" onclick="navigateTo('batches')">
+                    <i data-lucide="arrow-left"></i>
+                    <span id="papers-back-label">Back to Batches</span>
+                </a>
+            </div>
+
+            <div class="section-title-bar">
+                <div class="title-details">
+                    <h1 class="screen-title" id="papers-batch-title">Batch Title</h1>
+                    <p class="subtitle" id="papers-batch-subtitle">0 Papers in this batch</p>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-outline" onclick="openModal('modal-upload-paper')">
+                        <i data-lucide="upload-cloud"></i>
+                        <span>Upload Paper</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-analyze-batch" onclick="triggerAnalyzeBatch()">
+                        <i data-lucide="cpu"></i>
+                        <span>Analyze Batch</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="papers-list-container">
+                <div id="papers-list" class="papers-grid">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading papers...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 5: PAPER SUMMARY -->
+        <section id="screen-paper-summary" class="screen-view">
+            <div class="breadcrumb">
+                <a href="#" class="back-link" onclick="navigateTo('papers')">
+                    <i data-lucide="arrow-left"></i>
+                    <span id="paper-summary-back-label">Back to Batch</span>
+                </a>
+            </div>
+
+            <div class="section-title-bar">
+                <div class="title-details">
+                    <h1 class="screen-title" id="paper-detail-title">Paper Title</h1>
+                    <p class="subtitle" id="paper-detail-authors">Authors / Publication details</p>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-outline" id="btn-download-pdf" onclick="downloadCurrentPaper()">
+                        <i data-lucide="download"></i>
+                        <span>Download PDF</span>
+                    </button>
+                    <button class="btn btn-primary" id="btn-reanalyze-paper" onclick="triggerAnalyzeSinglePaper()">
+                        <i data-lucide="refresh-cw"></i>
+                        <span>Re-analyze</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detail Tabs -->
+            <div class="tab-container card mt-6">
+                <div class="tab-header">
+                    <button class="tab-btn active" onclick="switchTab(event, 'tab-summary')">Summary</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'tab-methodology')">Methodology</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'tab-limitations')">Limitations</button>
+                    <button class="tab-btn" onclick="switchTab(event, 'tab-futurework')">Future Work</button>
+                </div>
+                <div class="tab-body">
+                    <!-- Summary Tab -->
+                    <div id="tab-summary" class="tab-pane active">
+                        <div class="analysis-box">
+                            <h4>Executive Summary</h4>
+                            <p id="paper-summary-content">No summary analysis available yet. Make sure you run batch analysis or paper analysis first.</p>
+                        </div>
+                    </div>
+
+                    <!-- Methodology Tab -->
+                    <div id="tab-methodology" class="tab-pane">
+                        <div class="analysis-box">
+                            <h4>Methodology & Setup</h4>
+                            <p id="paper-methodology-content">No methodology analysis available yet.</p>
+                        </div>
+                    </div>
+
+                    <!-- Limitations Tab -->
+                    <div id="tab-limitations" class="tab-pane">
+                        <div class="analysis-box">
+                            <h4>Reported Limitations</h4>
+                            <ul id="paper-limitations-list" class="styled-list">
+                                <li class="empty-list">No limitations analysis available.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Future Work Tab -->
+                    <div id="tab-futurework" class="tab-pane">
+                        <div class="analysis-box">
+                            <h4>Proposed Future Work</h4>
+                            <ul id="paper-futurework-list" class="styled-list">
+                                <li class="empty-list">No future work analysis available.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <!-- Keywords Tags Footer -->
+                <div class="tab-footer">
+                    <span class="tags-title">Keywords:</span>
+                    <div id="paper-keywords-container" class="tags-container">
+                        <span class="keyword-tag">None</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 6: RESEARCH GAPS (ALL) -->
+        <section id="screen-gaps" class="screen-view">
+            <div class="breadcrumb">
+                <a href="#" class="back-link" onclick="backToProjectDashboard()">
+                    <i data-lucide="arrow-left"></i>
+                    <span id="gaps-back-label">Back to Project</span>
+                </a>
+            </div>
+
+            <div class="section-title-bar">
+                <div class="title-details">
+                    <h1 class="screen-title" id="gaps-project-title">Research Gaps</h1>
+                    <p class="subtitle">Comprehensive overview of identified gaps, literature constraints, and supporting evidence.</p>
+                </div>
+                <button class="btn btn-primary" onclick="triggerGenerateGaps()">
+                    <i data-lucide="cpu"></i>
+                    <span>Generate/Refresh Gaps</span>
+                </button>
+            </div>
+
+            <div class="gaps-list-container mt-6">
+                <div id="gaps-list" class="gaps-grid">
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading gaps...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- TOAST NOTIFICATION CONTAINER -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- MODAL: CREATE PROJECT -->
+    <div id="modal-create-project" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Create New Project</h3>
+                <button class="modal-close" onclick="closeModal('modal-create-project')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-create-project" onsubmit="handleCreateProject(event)">
+                    <div class="form-group">
+                        <label for="project-title-input">Project Title</label>
+                        <input type="text" id="project-title-input" placeholder="e.g. AI in Education" required minlength="3" maxlength="200">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-description-input">Description (Optional)</label>
+                        <textarea id="project-description-input" rows="4" placeholder="Explain the focus of this research project..."></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-create-project')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Project</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD BATCH -->
+    <div id="modal-add-batch" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Add Batch</h3>
+                <button class="modal-close" onclick="closeModal('modal-add-batch')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-add-batch" onsubmit="handleCreateBatch(event)">
+                    <div class="form-group">
+                        <label for="batch-name-input">Batch Name</label>
+                        <input type="text" id="batch-name-input" placeholder="e.g. Batch 3" required minlength="3" maxlength="200">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-add-batch')">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Create Batch</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: UPLOAD PAPER -->
+    <div id="modal-upload-paper" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Upload Research Paper</h3>
+                <button class="modal-close" onclick="closeModal('modal-upload-paper')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="form-upload-paper" onsubmit="handleUploadPaper(event)">
+                    <div class="form-group">
+                        <label for="paper-title-input">Paper Title (Auto-inferred if empty)</label>
+                        <input type="text" id="paper-title-input" placeholder="Optional Custom Title">
+                    </div>
+                    <div class="form-group">
+                        <label for="paper-file-input">Select PDF File</label>
+                        <input type="file" id="paper-file-input" accept=".pdf" required>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-outline" onclick="closeModal('modal-upload-paper')">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="btn-submit-upload">Upload</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GAP EVIDENCE -->
+    <div id="modal-evidence" class="modal-overlay">
+        <div class="modal-card modal-large">
+            <div class="modal-header">
+                <div class="header-details">
+                    <span class="meta-label">Research Gap Details</span>
+                    <h3 id="evidence-gap-title">Gap Title</h3>
+                </div>
+                <button class="modal-close" onclick="closeModal('modal-evidence')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="evidence-section">
+                    <h4>Description</h4>
+                    <p id="evidence-gap-desc" class="desc-text">Description goes here.</p>
+                </div>
+                <div class="evidence-section mt-4">
+                    <h4>Gap Explanation</h4>
+                    <p id="evidence-gap-explanation" class="explanation-text">Explanation goes here.</p>
+                </div>
+                <div class="evidence-section mt-6">
+                    <h4>Supporting Evidence (Papers & Excerpts)</h4>
+                    <div id="evidence-papers-list" class="evidence-papers-grid">
+                        <div class="empty-list">No supporting evidence compiled yet.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('modal-evidence')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: METHODOLOGY COMPARISON DETAILS -->
+    <div id="modal-comparison" class="modal-overlay">
+        <div class="modal-card modal-large">
+            <div class="modal-header">
+                <h3>Detailed Methodology & Research Comparison</h3>
+                <button class="modal-close" onclick="closeModal('modal-comparison')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="tabs-container vertical">
+                    <div class="vertical-tabs-list">
+                        <button class="v-tab-btn active" onclick="switchVerticalTab(event, 'v-tab-methodology')">Methodology Comparison</button>
+                        <button class="v-tab-btn" onclick="switchVerticalTab(event, 'v-tab-limitations')">Limitations Comparison</button>
+                        <button class="v-tab-btn" onclick="switchVerticalTab(event, 'v-tab-futurework')">Future Work / Opportunities</button>
+                    </div>
+                    <div class="vertical-tabs-content card">
+                        <div id="v-tab-methodology" class="v-tab-pane active">
+                            <h4>Methodology Comparison</h4>
+                            <div id="v-methodology-content" class="comparison-formatted-text">No comparison content available.</div>
+                        </div>
+                        <div id="v-tab-limitations" class="v-tab-pane">
+                            <h4>Limitations Comparison</h4>
+                            <div id="v-limitations-content" class="comparison-formatted-text">No comparison content available.</div>
+                        </div>
+                        <div id="v-tab-futurework" class="v-tab-pane">
+                            <h4>Future Work & Opportunities</h4>
+                            <div id="v-futurework-content" class="comparison-formatted-text">No comparison content available.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('modal-comparison')">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ABOUT -->
+    <div id="modal-about" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>About ResearchIntel</h3>
+                <button class="modal-close" onclick="closeModal('modal-about')">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="about-icon">
+                    <i data-lucide="brain-circuit"></i>
+                </div>
+                <h4>AI Research Gap Analyzer</h4>
+                <p class="about-version">Version 1.0.0</p>
+                <p class="about-desc">
+                    ResearchIntel leverages state-of-the-art OpenTelemetry observability, multi-agent frameworks, and structured LLM analysis to extract methodology benchmarks, identify underlying research gaps, and compile future opportunities from literature corpuses.
+                </p>
+                <div class="about-credits">
+                    <p>Designed and Built by <strong>DeepMind pair programmers</strong>.</p>
+                </div>
+            </div>
+            <div class="modal-footer justify-center">
+                <button class="btn btn-primary" onclick="closeModal('modal-about')">Awesome</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/index.js"></script>
+</body>
+</html>

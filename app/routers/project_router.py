@@ -26,57 +26,24 @@ from app.schemas.project_stats_schema import (
     ProjectStatsRead
 )
 
-router = APIRouter(
-    prefix="/projects",
-    tags=["Projects"]
-)
+router = APIRouter(prefix="/projects",tags=["Projects"])
 
 
-@router.post(
-    "",
-    response_model=ProjectRead,
-    status_code=status.HTTP_201_CREATED
-)
-def create_project(
-    project_data: ProjectCreate,
-    session: Session = Depends(get_session)
-):
-    return ProjectService.create_project(
-        session,
-        project_data
-    )
+@router.post("",response_model=ProjectRead,status_code=status.HTTP_201_CREATED)
+def create_project(project_data: ProjectCreate,session: Session = Depends(get_session)):
+    return ProjectService.create_project(session,project_data)
 
 
-@router.get(
-    "",
-    response_model=List[ProjectRead]
-)
-def get_all_projects(
-    session: Session = Depends(get_session)
-):
-    return ProjectService.get_all_projects(
-        session
-    )
+@router.get("",response_model=List[ProjectRead])
+def get_all_projects(session: Session = Depends(get_session)):
+    return ProjectService.get_all_projects(session)
 
 
-@router.get(
-    "/{project_id}",
-    response_model=ProjectRead
-)
-def get_project(
-    project_id: str,
-    session: Session = Depends(get_session)
-):
-    return ProjectService.get_project_by_id(
-        session,
-        project_id
-    )
+@router.get("/{project_id}",response_model=ProjectRead)
+def get_project(project_id: str,session: Session = Depends(get_session)):
+    return ProjectService.get_project_by_id(session,project_id)
 
-
-@router.put(
-    "/{project_id}",
-    response_model=ProjectRead
-)
+@router.put("/{project_id}",response_model=ProjectRead)
 def update_project(
     project_id: str,
     project_data: ProjectUpdate,
@@ -116,6 +83,7 @@ def generate_gaps(
     project_id: str,
     session: Session = Depends(get_session)
 ):
+
     return GapService.generate_gaps(
         project_id,
         session

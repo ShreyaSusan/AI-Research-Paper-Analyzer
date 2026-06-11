@@ -15,6 +15,7 @@ class GapAgent:
     def generate_gaps(
         analyses: list[dict]
     ):
+    
 
         agent = Agent(
             model=Groq(

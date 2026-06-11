@@ -14,6 +14,9 @@ from app.core.exceptions import (
     DuplicateProjectError
 )
 
+import logging
+
+logger = logging.getLogger(__name__)
 
 class ProjectService:
 
@@ -43,9 +46,9 @@ class ProjectService:
         session.add(project)
         session.commit()
         session.refresh(project)
-
+        logger.info("Project created")
         return project
-
+    
     @staticmethod
     def get_all_projects(
         session: Session
@@ -86,6 +89,7 @@ class ProjectService:
         )
 
         if not project:
+            logger.warning(f"Project {project_id} not found")
             raise ProjectNotFoundError(
                 f"Project {project_id} not found"
             )
@@ -129,6 +133,7 @@ class ProjectService:
         )
 
         if not project:
+            logger.warning(f"Project {project_id} not found")
             raise ProjectNotFoundError(
                 f"Project {project_id} not found"
             )

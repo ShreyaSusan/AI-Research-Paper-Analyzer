@@ -1,23 +1,19 @@
 import json
 import os
-
 from dotenv import load_dotenv
-
 from agno.agent import Agent
 from agno.models.groq import Groq
 
 load_dotenv()
 
-
 class ComparisonAgent:
-
     @staticmethod
     def compare(
         analyses: list[dict]
     ):
 
         agent = Agent(
-            model=Groq(
+             model=Groq(
                 id="llama-3.3-70b-versatile",
                 api_key=os.getenv("GROQ_API_KEY")
             ),

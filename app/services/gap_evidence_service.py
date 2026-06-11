@@ -1,3 +1,4 @@
+from fastapi import logger
 from sqlmodel import Session, select
 
 from app.agents.gap_evidence_agent import (
@@ -12,7 +13,8 @@ from app.models.paper_chunk import PaperChunk
 from app.core.exceptions import (
     GapNotFoundError
 )
-
+import logging
+logger = logging.getLogger(__name__)
 
 class GapEvidenceService:
 
@@ -85,7 +87,7 @@ class GapEvidenceService:
                 llm_evidence
             )
         )
-
+        logger.info("Gap evidence generated")
         return {
             "gap_id": gap.gap_id,
             "title": gap.title,
@@ -93,3 +95,4 @@ class GapEvidenceService:
             "explanation": explanation,
             "supporting_papers": supporting_papers
         }
+    

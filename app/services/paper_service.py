@@ -19,9 +19,10 @@ from app.core.exceptions import (
     EmptyPDFError,
     PaperNotFoundError
 )
+import logging
+logger = logging.getLogger(__name__)
 
-
-UPLOAD_FOLDER = "app/uploads"
+UPLOAD_FOLDER = "uploads"
 
 
 class PaperService:
@@ -98,8 +99,9 @@ class PaperService:
             paper.paper_id,
             extracted_text
         )
-
+        logger.info("Paper Uploaded") 
         return paper
+    
 
     @staticmethod
     def get_all_papers(
@@ -139,6 +141,7 @@ class PaperService:
         )
 
         if not paper:
+            logger.warning(f"Paper {paper_id} not found")
             raise PaperNotFoundError(
                 f"Paper {paper_id} not found"
             )
@@ -242,6 +245,7 @@ class PaperService:
     )
 
         if not paper:
+            logger.warning(f"Paper {paper_id} not found")
             raise PaperNotFoundError()
 
         return paper.file_path

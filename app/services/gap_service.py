@@ -7,7 +7,9 @@ from app.models.paper import Paper
 from app.models.paper_analysis import PaperAnalysis
 from app.models.research_gap import ResearchGap
 from app.models.gap_paper_mapping import GapPaperMapping
+import logging
 
+logger = logging.getLogger(__name__)
 
 class GapService:
 
@@ -117,6 +119,7 @@ class GapService:
             saved_gaps.append(
                 gap_record
             )
+        logger.info("Research gaps generated")
 
         return [
             {
@@ -129,6 +132,7 @@ class GapService:
             }
             for gap in saved_gaps
         ]
+    
 
     @staticmethod
     def get_project_gaps(
